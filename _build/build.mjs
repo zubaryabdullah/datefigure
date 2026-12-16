@@ -124,7 +124,7 @@ function daysPage(p) {
     ...(p.unit !== 'd' ? [[`How many days is ${label}?`, `From today it is exactly ${pl(totalDays, 'day')}. ${p.unit === 'm' ? 'Months have 28 to 31 days, so the number of days changes depending on the start date.' : `${p.n} weeks is always ${p.n * 7} days.`}`]] : [[`Is today counted in ${label} ${ago ? 'ago' : 'from today'}?`, `No. The usual way to count is to start from tomorrow as day 1, so ${label} from today lands on ${D.fmt.mdy(r)}. If a contract or rule says "within ${label}", check whether it counts calendar days or business days and whether the first day is included.`]]),
     ...p.faqs,
     ...((MORE_DAYS[p.slug] || {}).faqs || []),
-  ];
+  ].filter((f, i, arr) => arr.findIndex((g) => g[0] === f[0]) === i);
   const body = `
 <section class="hero"><div class="wrap"><div>${crumbs(trail)}
 <span class="eyebrow">${ago ? 'Date in the past' : 'Date calculator'}</span>
