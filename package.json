@@ -1,0 +1,6 @@
+{
+  "name": "datefigure",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node _build/build.mjs" }
+}

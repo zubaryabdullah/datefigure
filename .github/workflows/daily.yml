@@ -1,0 +1,22 @@
+name: Daily rebuild
+on:
+  schedule:
+    - cron: '5 5 * * *'   # 05:05 UTC = just after midnight US Eastern; rolls every date forward
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node _build/build.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "datefigure-bot"
+          git config user.email "bot@datefigure.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "Daily rebuild $(date -u +%F)" && git push)
