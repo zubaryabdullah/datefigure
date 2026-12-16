@@ -6,6 +6,13 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { EXTRA } from './content2.mjs';
+import { DEEP_DAYS } from './content3.mjs';
+import { DEEP_HOL } from './content4.mjs';
+import { MORE_DAYS, MORE_HOL } from './content5.mjs';
+import { MORE2 } from './content6.mjs';
+import { MORE3 } from './content7.mjs';
+import { MORE4 } from './content8.mjs';
+import { MORE5 } from './content9.mjs';
 import { DAYS, EVENTS_TEXT, HOME_TEXT, HUB_DAYS_TEXT, HUB_HOL_TEXT, ABOUT_TEXT, PRIVACY_TEXT, TERMS_TEXT, DISCLAIMER_TEXT } from './content.mjs';
 
 const require = createRequire(import.meta.url);
@@ -116,6 +123,7 @@ function daysPage(p) {
     [`How many business days is ${label} ${ago ? 'ago' : 'from today'}?`, `Between today and ${D.fmt.mdy(r)} there are ${pl(bd, 'business day')}, counting weekdays only and skipping US federal holidays (observed dates). Your employer or bank may also close on state holidays.`],
     ...(p.unit !== 'd' ? [[`How many days is ${label}?`, `From today it is exactly ${pl(totalDays, 'day')}. ${p.unit === 'm' ? 'Months have 28 to 31 days, so the number of days changes depending on the start date.' : `${p.n} weeks is always ${p.n * 7} days.`}`]] : [[`Is today counted in ${label} ${ago ? 'ago' : 'from today'}?`, `No. The usual way to count is to start from tomorrow as day 1, so ${label} from today lands on ${D.fmt.mdy(r)}. If a contract or rule says "within ${label}", check whether it counts calendar days or business days and whether the first day is included.`]]),
     ...p.faqs,
+    ...((MORE_DAYS[p.slug] || {}).faqs || []),
   ];
   const body = `
 <section class="hero"><div class="wrap"><div>${crumbs(trail)}
@@ -151,6 +159,12 @@ ${tbl(['Start date', 'Result', 'Weekday'], firstRows(p, n))}
 ${fedIn.length ? `<p>These US federal holidays fall ${ago ? 'in the period' : 'between today and the target date'} and are skipped in the business-day count:</p>${tbl(['Holiday', 'Observed'], fedIn.map((h) => [h.name, D.fmt.long(h.observed)]))}` : `<p>No US federal holidays fall in this period, so the business-day count only skips weekends.</p>`}
 <h2>${p.usesTitle || `What people use ${label} ${ago ? 'ago' : 'from today'} for`}</h2>
 ${p.uses}
+${DEEP_DAYS[p.slug] || ''}
+${(MORE_DAYS[p.slug] || {}).html || ''}
+${MORE2[p.slug] || ''}
+${MORE3[p.slug] || ''}
+${MORE4[p.slug] || ''}
+${MORE5[p.slug] || ''}
 <h2>Frequently asked questions</h2>
 ${faqHtml(faqs)}
 ${p.sources ? `<h2>Sources</h2><ul class="srcs">${p.sources.map(([t, u]) => `<li><a href="${u}" rel="noopener" target="_blank">${esc(t)}</a></li>`).join('')}</ul>` : ''}
@@ -180,6 +194,7 @@ function holidayPage(ev) {
     [`How many weeks until ${c.nameIn}?`, `${wkd(days)}, which is ${pl(bd, 'business day')} if you only count weekdays and skip federal holidays.`],
     [`Is ${c.nameIn} a federal holiday?`, ev.fed ? `Yes. ${fed ? `${fed.name} is one of the 11 US federal holidays.` : ''}${fed && D.cmp(fed.observed, o) !== 0 ? ` In ${o.y} it falls on a ${D.fmt.wk(o)}, so federal workers get the day off on ${D.fmt.long(fed.observed)}.` : ' Federal offices, banks and most schools close.'}` : c.fedNo],
     ...c.faqs,
+    ...((MORE_HOL[ev.slug] || {}).faqs || []),
   ];
   const body = `
 <section class="hero"><div class="wrap"><div>${crumbs(trail)}
@@ -204,6 +219,12 @@ ${tbl(['Milestone', 'Date', 'Weekday'], [100, 60, 30, 14, 7, 1].map((k) => { con
 <h2>Which day of the week does it fall on?</h2>
 ${weekdayPattern(ev, o)}
 ${(EXTRA[ev.slug] || {}).related ? `<h2>Related dates</h2>${EXTRA[ev.slug].related(o)}` : ''}
+${DEEP_HOL[ev.slug] || ''}
+${(MORE_HOL[ev.slug] || {}).html || ''}
+${MORE2[ev.slug] || ''}
+${MORE3[ev.slug] || ''}
+${MORE4[ev.slug] || ''}
+${MORE5[ev.slug] || ''}
 <h2>Frequently asked questions</h2>
 ${faqHtml(faqs)}
 ${c.sources ? `<h2>Sources</h2><ul class="srcs">${c.sources.map(([t, u]) => `<li><a href="${u}" rel="noopener" target="_blank">${esc(t)}</a></li>`).join('')}</ul>` : ''}
